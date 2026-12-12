@@ -1,6 +1,9 @@
 # build
 /out/
 /build/
+/.deps/
+/android/app/build/
+*.apk
 *.zip
 *.pdb
 *.exe
