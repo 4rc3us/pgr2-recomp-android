@@ -11,6 +11,8 @@ extern uint32_t fov_percent, draw_distance_percent;
 std::vector<achievements::Def> AchievementSet();    // src/game/achievement_set.cpp
 void WheelFeel(input::WheelFeel& feel);             // src/game/wheel_feel.cpp
 float MusicLevel();                                 // src/game/hooks.cpp
+void AutoRaceInit();                                // src/game/autorace.cpp
+void AutoRacePad(int port, input::Pad& pad);        // src/game/autorace.cpp
 }
 
 namespace {
@@ -21,6 +23,7 @@ void Init() {
     if (const char* e = std::getenv("PGR2_HIDE_HUD"); e && *e == '1') pgr2::hide_hud = true;
     if (const char* e = std::getenv("PGR2_FOV")) pgr2::fov_percent = uint32_t(std::atoi(e));
     if (const char* e = std::getenv("PGR2_DRAW")) pgr2::draw_distance_percent = uint32_t(std::atoi(e));
+    pgr2::AutoRaceInit();
     InstallDrawFilter();  // after the options: the DLC setting picks its part
 }
 }  // namespace
@@ -65,7 +68,7 @@ const app::GameInfo app::kGame = {
     .window = nullptr,                    // the game window is up
     .message = nullptr,                   // window messages first; true takes one
     .ui = nullptr,                        // ImGui drawing each frame
-    .pad = nullptr,                       // changes a polled pad
+    .pad = pgr2::AutoRacePad,             // changes a polled pad (opt-in autorace; no-op unless enabled)
     .rumble = nullptr,                    // changes a rumble before it is set
     .achievements = pgr2::AchievementSet(),  // conditions on guest memory, checked each frame
     // the North American release (region NA+Japan, version 5): its default.xbe differs from the PAL one (version 2)
